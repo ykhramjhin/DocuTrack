@@ -1,0 +1,100 @@
+﻿@page "/admin"
+@inject LocalStore Store
+@inject AuthState Auth
+
+<div class="mb-8">
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-900">Account & Data Management</h1>
+    <p class="text-zinc-500 text-sm mt-1">Role assignments and system data store options (JSON / XML).</p>
+</div>
+
+<div class="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-sm mb-8">
+    <h3 class="text-base font-bold text-zinc-900 mb-1">Export / File Data Store</h3>
+    <p class="text-xs text-zinc-500 mb-4">Download system records into local JSON or XML files.</p>
+    <div class="flex gap-3">
+        <button @onclick="ExportJson" class="px-4 py-2.5 bg-zinc-900 text-white rounded-xl text-xs font-semibold flex items-center gap-2">
+            <i class="ri-file-code-line"></i> Export Documents (JSON)
+        </button>
+        <button @onclick="ExportXml" class="px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <i class="ri-code-s-slash-line"></i> Export Documents (XML)
+        </button>
+    </div>
+</div>
+
+<div class="bg-white rounded-3xl border border-zinc-200/80 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-zinc-100">
+        <h3 class="text-base font-bold text-zinc-900">User Accounts & Access Levels</h3>
+    </div>
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-zinc-50 text-[11px] uppercase font-bold text-zinc-400 tracking-wider">
+                <th class="p-4 pl-6">Username</th>
+                <th class="p-4">Email</th>
+                <th class="p-4">Role Permission</th>
+                <th class="p-4 pr-6 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-100 text-sm">
+            @foreach (var u in users)
+            {
+                <tr class="hover:bg-zinc-50/50 transition">
+                    <td class="p-4 pl-6 font-semibold text-zinc-900">@@ @u.Username</td>
+                    <td class="p-4 text-zinc-500">@u.Email</td>
+                    <td class="p-4">
+                        @if (Auth.IsAdmin)
+                        {
+                            <select value="@((int)u.Role)" @onchange="(e) => ChangeUserRole(u, e)" class="bg-zinc-100 border border-zinc-200 text-xs font-semibold rounded-lg px-2.5 py-1 text-zinc-800 focus:outline-none">
+                                <option value="0">Admin</option>
+                                <option value="1">Manager</option>
+                                <option value="2">Editor</option>
+                                <option value="3">Viewer</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <span class="text-xs font-semibold text-zinc-700">@u.Role</span>
+                        }
+                    </td>
+                    <td class="p-4 pr-6 text-right">
+                        @if (Auth.IsAdmin && u.Username != Auth.CurrentUser.Username)
+                        {
+                            <button @onclick="() => RemoveUser(u)" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private List<User> users = new();
+
+    protected override async Task OnInitializedAsync() => users = await Store.GetAllAsync<User>("users");
+
+    private async Task ChangeUserRole(User user, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int roleInt))
+        {
+            user.Role = (UserRole)roleInt;
+            await Store.SaveAllAsync("users", users);
+        }
+    }
+
+    private async Task RemoveUser(User user)
+    {
+        users.Remove(user);
+        await Store.SaveAllAsync("users", users);
+    }
+
+    private async Task ExportJson()
+    {
+        var docs = await Store.GetAllAsync<Document>("documents");
+        await Store.ExportAsJsonAsync("DocuTrack_Documents", docs);
+    }
+
+    private async Task ExportXml()
+    {
+        var docs = await Store.GetAllAsync<Document>("documents");
+        await Store.ExportAsXmlAsync("DocuTrack_Documents", docs);
+    }
+}

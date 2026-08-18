@@ -1,0 +1,39 @@
+﻿{
+  "users": [
+    { "id": "1", "username": "admin", "email": "admin@docutrack.io", "role": 0, "isActive": true, "createdAt": "2024-01-01T00:00:00" },
+    { "id": "2", "username": "manager", "email": "manager@docutrack.io", "role": 1, "isActive": true, "createdAt": "2024-01-01T00:00:00" },
+    { "id": "3", "username": "editor", "email": "editor@docutrack.io", "role": 2, "isActive": true, "createdAt": "2024-01-01T00:00:00" },
+    { "id": "4", "username": "viewer", "email": "viewer@docutrack.io", "role": 3, "isActive": true, "createdAt": "2024-01-01T00:00:00" }
+  ],
+  "documents": [
+    {
+      "id": "doc-1",
+      "title": "Q4 Financial Audit Report",
+      "fileName": "audit_q4.pdf",
+      "previewUrl": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80",
+      "uploadedBy": "manager",
+      "status": 2,
+      "tags": ["Finance", "Audit", "2024"],
+      "createdAt": "2024-03-15T10:30:00",
+      "history": [
+        { "at": "2024-03-15T10:30:00", "byUser": "manager", "action": "Created Draft", "fromStatus": 0, "toStatus": 0 },
+        { "at": "2024-03-16T14:20:00", "byUser": "manager", "action": "Submitted for Review", "fromStatus": 0, "toStatus": 1 },
+        { "at": "2024-03-18T09:15:00", "byUser": "admin", "action": "Approved document", "fromStatus": 1, "toStatus": 2 }
+      ]
+    },
+    {
+      "id": "doc-2",
+      "title": "Employee Handbook Update 2024",
+      "fileName": "handbook_v2.docx",
+      "previewUrl": "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=800&q=80",
+      "uploadedBy": "editor",
+      "status": 1,
+      "tags": ["HR", "Policy"],
+      "createdAt": "2024-03-10T08:00:00",
+      "history": [
+        { "at": "2024-03-10T08:00:00", "byUser": "editor", "action": "Created Draft", "fromStatus": 0, "toStatus": 0 },
+        { "at": "2024-03-11T11:00:00", "byUser": "editor", "action": "Moved to Review", "fromStatus": 0, "toStatus": 1 }
+      ]
+    }
+  ]
+}
